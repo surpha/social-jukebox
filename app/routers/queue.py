@@ -178,6 +178,7 @@ async def _apply_vote(
             select(QueueItem.id, QueueItem.space_id)
             .join(Space, Space.id == QueueItem.space_id)
             .where(Space.code == code, QueueItem.track_id == track_id, QueueItem.status == "pending")
+            .with_for_update(of=QueueItem)
         )
     ).first()
     if not row:

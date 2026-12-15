@@ -51,7 +51,9 @@ class LiveSpotify:
 
     async def queue(self) -> list[dict]:
         data = await api(self.owner_id, "GET", "/me/player/queue")
-        return [t for t in (data or {}).get("queue", []) if t and t.get("id")]
+        if not isinstance(data, dict) or not isinstance(data.get("queue"), list):
+            raise ValueError("Missing Spotify queue snapshot")
+        return [t for t in data["queue"] if t and t.get("id")]
 
     async def add_to_queue(self, track_id: str) -> None:
         await api(self.owner_id, "POST", "/me/player/queue", params={"uri": f"spotify:track:{track_id}"})
@@ -298,7 +300,7 @@ class SpaceEngine:
                 await self.store.delete_item(self.on_deck["id"])
                 self.on_deck = None
                 self._misses = 0
-            elif self.on_deck["track_id"] != track_id and (changed or self._misses):
+            elif self.on_deck["track_id"] != track_id and (refresh_queue or self._misses):
                 upcoming = await self._refresh_spotify_queue(now)
                 refresh_queue = False
                 if upcoming is None or self.on_deck["track_id"] in upcoming:
@@ -354,7 +356,7 @@ class SpaceEngine:
             return None
         self._queue_fetched_at = now
         self._spotify_queue = [track_summary(t) for t in tracks[:20]]
-        return {t["track_id"] for t in self._spotify_queue}
+        return {t["id"] for t in tracks}
 
     def _start_recs(self, item: dict) -> None:
         if self._recs_task and not self._recs_task.done():

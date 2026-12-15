@@ -197,3 +197,16 @@ async def test_cors_is_restricted(ctx):
         "/api/spaces", headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "GET"}
     )
     assert res.headers.get("access-control-allow-origin") != "https://evil.example"
+
+
+async def test_overlapping_vote_toggles_from_same_guest(ctx):
+    code = await create_space(ctx)
+    base = f"/api/spaces/{code}"
+    guest = ctx["guest"]
+    await guest.post(f"{base}/add", json={"track_id": TRACK_A})
+    results = await asyncio.gather(*(
+        guest.post(f"{base}/vote", json={"track_id": TRACK_A}) for _ in range(4)
+    ))
+    assert all(r.status_code == 200 for r in results)
+    assert (await guest.get(f"{base}/my-votes")).json() == {TRACK_A: "up"}
+    assert (await guest.get(f"{base}/queue")).json()["queue"][0]["vote_count"] == 1

@@ -314,3 +314,23 @@ async def test_stop_releases_subscribers():
     sub.event.clear()
     await engine.stop()
     assert sub.event.is_set() and sub.latest is None
+
+
+async def test_periodic_queue_reconciliation_during_same_song():
+    engine, sp, store, _ = await make_engine()
+    store.add("top")
+    engine.pending = await store.load_pending()
+    sp.play("cur", progress=5000)
+    await engine.tick()
+
+    # The display limit must not affect queue reconciliation.
+    sp.upcoming = [track(str(i)) for i in range(20)] + [track("top")]
+    engine._queue_fetched_at -= 20
+    await engine.tick()
+    assert engine._misses == 0
+
+    sp.upcoming = []
+    engine._queue_fetched_at -= 20
+    for _ in range(MAX_ON_DECK_MISSES):
+        await engine.tick()
+    assert engine.on_deck is None
