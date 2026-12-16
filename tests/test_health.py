@@ -21,3 +21,17 @@ def test_health_head():
     client = TestClient(app)
     resp = client.head("/health")
     assert resp.status_code == 200
+
+
+def test_database_failure_isolated(monkeypatch):
+    async def unavailable():
+        raise ConnectionError("private connection details")
+
+    monkeypatch.setattr("app.main._check_database", unavailable)
+    client = TestClient(app)
+    response = client.get("/health/db")
+    assert response.status_code == 503
+    assert response.json() == {"status": "unavailable"}
+    assert response.headers["cache-control"] == "no-store"
+    assert client.head("/health/db").status_code == 503
+    assert client.get("/health").status_code == 200

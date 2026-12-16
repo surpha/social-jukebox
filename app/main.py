@@ -1,12 +1,15 @@
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
 from fastapi.staticfiles import StaticFiles
 
 from app.config import get_settings
-from app.database import init_db
+from app.database import async_session, init_db
 from app.engine import engine_manager
 from app.routers import auth_routes, pages, queue, spaces, spotify
 from app.spotify_client import close_http
@@ -51,3 +54,20 @@ app.include_router(queue.router)
 async def health():
     """Liveness probe for Render and uptime pingers."""
     return {"status": "ok"}
+
+
+async def _check_database():
+    async with async_session() as db:
+        await db.execute(text("SELECT 1"))
+
+
+@app.api_route("/health/db", methods=["GET", "HEAD"])
+async def database_health():
+    """Probe the application database independently of Render's liveness check."""
+    headers = {"Cache-Control": "no-store"}
+    try:
+        await asyncio.wait_for(_check_database(), timeout=5)
+    except Exception as exc:
+        logger.warning("Database health check failed (%s)", type(exc).__name__)
+        return JSONResponse({"status": "unavailable"}, status_code=503, headers=headers)
+    return JSONResponse({"status": "ok"}, headers=headers)

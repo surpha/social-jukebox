@@ -267,3 +267,11 @@ async def test_guest_joins_by_space_code(ctx):
     assert missing.status_code == 400 and "Space not found" in missing.text
     invalid = await guest.get("/join", params={"code": "a/b"})
     assert invalid.status_code == 400 and "six letters" in invalid.text
+
+
+async def test_database_readiness(ctx):
+    response = await ctx["guest"].get("/health/db")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+    assert response.headers["cache-control"] == "no-store"
+    assert (await ctx["guest"].head("/health/db")).status_code == 200
