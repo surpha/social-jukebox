@@ -1,0 +1,3 @@
+interface:
+  display_name: "Jukebox Realtime"
+  short_description: "Trace queue votes, playback and live events"

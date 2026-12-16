@@ -1,0 +1,3 @@
+interface:
+  display_name: "Jukebox Release"
+  short_description: "Verify deployments and diagnose health checks"

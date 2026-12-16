@@ -1,153 +1,67 @@
-# Social Jukebox 🎵
+# Social Jukebox
 
-Democratize the music in your space. Let guests vote on what plays next.
+[Open the app](https://social-jukebox.onrender.com/) · [Resume development](HANDOFF.md) · [Agent guide](AGENTS.md) · [Architecture](ARCHITECTURE.md) · [Testing](HARNESS.md) · [Operations](OPERATIONS.md) · [Changes](CHANGELOG.md)
 
-## How It Works
+A Spotify Premium host plays music on one device. Guests use their own phones to choose what plays next.
 
-1. **Owner** signs up, links their Spotify Premium account, and creates a Music Space
-2. **Guests** scan a QR code to join — no app download or account needed
-3. **Everyone votes** on what plays next. The most popular song wins
+1. **Host** — Continue with Spotify, start playback in Spotify, create a space and activate it. Open Manage to control playback.
+2. **Guests** — Scan the QR code, follow the link or enter the six-character space code on the homepage. No guest account required.
+3. **Queue** — Search for tracks, add them, then vote up or down. The highest score wins the next available slot. Earlier submissions win ties. Once a song is in Up next, voting affects later choices.
+4. **End the session** — Deactivating preserves the space and code but clears its local queue and votes. A track already sent to Spotify can remain in Spotify’s queue.
 
-## Tech Stack
+## Start from a fresh checkout
 
-- **Backend:** FastAPI (Python 3.11+)
-- **Database:** Supabase (PostgreSQL)
-- **Music:** Spotify Web API via async `httpx`
-- **Realtime:** Server-Sent Events — one engine per live space polls Spotify and pushes state to every guest
-- **Frontend:** Vanilla HTML/JS + prebuilt Tailwind CSS (`app/static/app.css`)
-- **Deployment:** Render (single process — engines live in memory)
+Use Python 3.11, Git and a shell at the repository root. The commands below use a POSIX shell. On Windows activate with `venv\Scripts\Activate.ps1` in PowerShell.
 
-## Local Development
-
-### Prerequisites
-
-- Python 3.11+
-- A [Spotify Developer App](https://developer.spotify.com/dashboard)
-- A [Supabase](https://supabase.com) project (free tier)
-
-### Setup
-
-```bash
-# Clone the repo
-git clone https://github.com/your-username/social-jukebox.git
+```sh
+git clone https://github.com/surpha/social-jukebox.git
 cd social-jukebox
-
-# Create virtual environment
-python -m venv venv
+python3.11 -m venv venv
 source venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Copy env file and fill in your values
-cp .env.example .env
+python -m pip install -r requirements-dev.txt
+python -m pytest -q -rs
 ```
 
-### Configure `.env`
+Tests use fake Spotify responses and temporary PostgreSQL. No Spotify app or production credentials are needed. Check the skip summary in [HARNESS.md](HARNESS.md). To preview the homepage without starting the database or engines, run the following and visit [the local site](http://127.0.0.1:8000/).
 
-```env
-DATABASE_URL=postgresql+asyncpg://postgres:[PASSWORD]@db.[REF].supabase.co:5432/postgres
-SPOTIFY_CLIENT_ID=your_client_id
-SPOTIFY_CLIENT_SECRET=your_client_secret
-SPOTIFY_REDIRECT_URI=http://localhost:8000/api/spotify/callback
-SECRET_KEY=generate-with-openssl-rand-hex-32
-APP_URL=http://localhost:8000
+```sh
+python -m uvicorn app.main:app --lifespan off --host 127.0.0.1 --port 8000
 ```
 
-### Spotify Developer App Settings
+Use this only for static page work. Database routes can still use configured connections.
 
-In your [Spotify Developer Dashboard](https://developer.spotify.com/dashboard):
-1. Create a new app
-2. Set Redirect URI to: `http://localhost:8000/api/spotify/callback`
-3. Note the Client ID and Client Secret
+## Run the full app locally
 
-### Run
+Use an **isolated development database**. Startup applies schema changes and restores engines for active spaces. Running a second copy against production could send duplicate playback commands.
 
-```bash
-uvicorn app.main:app --reload
+1. Create a PostgreSQL database with a role allowed to create and alter its tables. A local example is `createdb social_jukebox_dev` using your local PostgreSQL role.
+2. Copy [.env.example](.env.example) to `.env` if you don't already have one. Replace all placeholders. Keep secrets out of Git.
+3. Register both exact [redirect URIs](https://developer.spotify.com/documentation/web-api/concepts/redirect_uri) in the [Spotify developer dashboard](https://developer.spotify.com/dashboard). Use the same host when opening the app so the login cookie returns to the right origin.
+
+| Setting | Development value or source |
+|---|---|
+| `DATABASE_URL` | `postgresql+asyncpg://USER:PASSWORD@127.0.0.1:5432/social_jukebox_dev` with URL-encoded credentials |
+| `APP_URL` | `http://127.0.0.1:8000` without a trailing slash |
+| `SPOTIFY_LOGIN_REDIRECT_URI` | `http://127.0.0.1:8000/api/auth/spotify/callback` |
+| `SPOTIFY_REDIRECT_URI` | `http://127.0.0.1:8000/api/spotify/callback` for reconnecting playback |
+| `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | Your development Spotify app |
+| `SECRET_KEY` | Generate once with `openssl rand -hex 32` and keep stable for this database |
+| `APP_NAME` | Optional, defaults to Social Jukebox |
+
+```sh
+python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Visit: http://localhost:8000
+Visit [the homepage](http://127.0.0.1:8000/) or [interactive API docs](http://127.0.0.1:8000/docs). For a local guest test open a private browser window on the same machine. A QR link to loopback will point a phone at itself.
 
-### Tests
+## Development map
 
-```bash
-pip install -r requirements-dev.txt
-pytest -q   # API tests run against a throwaway local Postgres (pgserver); never your .env DB
-```
+FastAPI serves Jinja templates, vanilla JavaScript and committed CSS. SQLAlchemy uses asyncpg. One in-memory engine per active space shares Spotify playback state with all subscribers over Server-Sent Events (SSE). Run a single application process.
 
-### Rebuild CSS after changing classes in templates or `app/static/*.js`
-
-```bash
-npx tailwindcss@3 -c tailwind.config.js -i tailwind.input.css -o app/static/app.css --minify
-```
-
-## Deployment (Render)
-
-1. Push to GitHub
-2. Connect repo to [Render](https://render.com)
-3. Deploy using `render.yaml` (Blueprint)
-4. Set environment variables in Render dashboard
-5. Update `SPOTIFY_REDIRECT_URI` and `APP_URL` to match your Render URL
-
-## Project Structure
-
-```
-social-jukebox/
-├── app/
-│   ├── main.py              # FastAPI app, lifespan, middleware
-│   ├── config.py            # Environment config (pydantic-settings)
-│   ├── database.py          # Async SQLAlchemy engine
-│   ├── models.py            # ORM models (User, Space, QueueItem, Vote)
-│   ├── schemas.py           # Pydantic request/response schemas
-│   ├── auth.py              # JWT sessions + signed OAuth state
-│   ├── engine.py            # Per-space engine: polls Spotify, locks in top song, pushes SSE
-│   ├── spotify_client.py    # Async Spotify client, token refresh, rate-limit backoff
-│   ├── routers/
-│   │   ├── auth_routes.py   # Login with Spotify
-│   │   ├── spotify.py       # Spotify linking + playback controls
-│   │   ├── spaces.py        # Space CRUD + QR codes
-│   │   ├── queue.py         # Guest search, add, vote, SSE events
-│   │   └── pages.py         # HTML page serving
-│   ├── static/              # app.css (built), live.js (shared client)
-│   └── templates/
-│       ├── landing.html     # Public homepage
-│       ├── dashboard.html   # Owner dashboard
-│       └── space.html       # Guest voting interface
-├── requirements.txt
-├── .env.example
-├── render.yaml
-└── README.md
-```
-
-## API Endpoints
-
-### Auth
-- `GET /api/auth/spotify/login` — Get Spotify login URL
-- `GET /api/auth/spotify/callback` — Login callback (redirects to `/dashboard#token=…`)
-- `GET /api/auth/me` — Current user profile
-
-### Spotify
-- `GET /api/spotify/link` — Get Spotify auth URL
-- `GET /api/spotify/callback` — Handle OAuth callback
-- `GET /api/spotify/status` — Check if Spotify is linked
-- `POST /api/spotify/playback/{play|pause|skip}` — Owner playback controls
-
-### Spaces (requires auth)
-- `POST /api/spaces` — Create a space
-- `GET /api/spaces` — List your spaces
-- `PATCH /api/spaces/{code}/activate` — Start the space engine
-- `PATCH /api/spaces/{code}/deactivate` — Stop the engine and clear the queue
-- `DELETE /api/spaces/{code}` — Delete space
-- `GET /api/spaces/{code}/qr` — Download QR code PNG
-
-### Queue (no auth — for guests)
-- `GET /api/spaces/{code}/events` — SSE stream of live state (pushed only on change)
-- `GET /api/spaces/{code}/search?q=` — Search Spotify (cached)
-- `POST /api/spaces/{code}/add` — Add track (metadata resolved server-side)
-- `POST /api/spaces/{code}/vote` / `downvote` — Toggle a vote
-- `GET /api/spaces/{code}/my-votes` — This guest's votes
-- `GET /api/spaces/{code}/queue` — One-shot snapshot
+- [Architecture and API](ARCHITECTURE.md) explains persistence, playback and browser state.
+- [Test and UI harness](HARNESS.md) includes focused tests, CSS rebuilds and manual checks.
+- [Deployment and troubleshooting](OPERATIONS.md) covers Render, Supabase and UptimeRobot.
+- [Skills](SKILLS.md) provides task-specific instructions you can open in any editor.
 
 ## License
 

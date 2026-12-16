@@ -1,0 +1,1 @@
+Use [AGENTS.md](../AGENTS.md) for project conventions, [HANDOFF.md](../HANDOFF.md) for current decisions and [SKILLS.md](../SKILLS.md) for focused workflows. Run checks from the repository root using [HARNESS.md](../HARNESS.md). Preserve single-process SSE fan-out, optional email, anonymous voting and isolated test databases.
