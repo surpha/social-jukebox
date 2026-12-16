@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/app.css?v=2">
-    <link rel="stylesheet" href="/static/home.css?v=2">
+    <link rel="stylesheet" href="/static/home.css?v=3">
 </head>
 <body class="font-sans text-sp-white bg-sp-black">
     <main class="entry">
@@ -22,20 +22,43 @@
             </button>
             <p class="text-sm text-sp-light">Hosts need Spotify Premium.</p>
             <p id="errorMsg" role="alert" class="text-red-400 text-sm mt-4"></p>
-            <p class="text-sm text-sp-light mt-12">Joining as a guest? Scan the host’s QR code or open their link.</p>
+            <form action="/join" method="get">
+                <label for="code">Join a space</label>
+                <div class="join-row">
+                    <input id="code" name="code" value="{{ code|default('') }}" placeholder="Space code"
+                           required pattern="[A-Za-z0-9]{6}" title="Six letters or numbers"
+                           autocapitalize="characters" autocomplete="off" spellcheck="false"
+                           {% if join_error %}autofocus aria-invalid="true" aria-describedby="joinError"{% endif %}>
+                    <button class="font-bold" type="submit">Join</button>
+                </div>
+                {% if join_error %}<p id="joinError" role="alert" class="text-red-400 text-sm mt-4">{{ join_error }}</p>{% endif %}
+            </form>
         </div>
     </main>
     <script>
     const login = document.getElementById('login');
     const message = document.getElementById('errorMsg');
 
+    const code = document.getElementById('code');
+    code.addEventListener('input', () => {
+        const value = code.value.trim().toUpperCase();
+        if (value !== code.value) {
+            const cursor = code.selectionStart;
+            code.value = value;
+            code.setSelectionRange(cursor, cursor);
+        }
+        code.removeAttribute('aria-invalid');
+        document.getElementById('joinError')?.remove();
+    });
+
     function resetLogin() {
         login.disabled = false;
-        login.textContent = 'Continue with Spotify';
+        login.textContent = localStorage.getItem('token') ? 'Open dashboard' : 'Continue with Spotify';
     }
 
     window.addEventListener('pageshow', resetLogin);
     login.addEventListener('click', async () => {
+        if (localStorage.getItem('token')) return location.assign('/dashboard');
         login.disabled = true;
         login.textContent = 'Opening Spotify…';
         message.textContent = '';
@@ -56,8 +79,6 @@
         message.textContent = loginError === 'spotify_profile'
             ? 'Spotify didn’t return your account ID. Please try again.'
             : 'Spotify sign-in was cancelled or expired. Please try again.';
-    } else if (localStorage.getItem('token')) {
-        location.replace('/dashboard');
     }
     </script>
 </body>

@@ -251,3 +251,19 @@ async def test_spotify_login_without_email(ctx, monkeypatch):
     assert (await current_host())["id"] != first["id"]
     profile.clear()
     assert (await login()).query == "error=spotify_profile"
+
+
+async def test_guest_joins_by_space_code(ctx):
+    guest = ctx["guest"]
+    code = await create_space(ctx)
+    assert 'action="/join"' in (await guest.get("/")).text
+    result = await guest.get("/join", params={"code": f" {code.lower()} "})
+    assert result.status_code == 303
+    assert result.headers["location"] == f"/s/{code}"
+    assert (await guest.get(result.headers["location"])).status_code == 200
+
+    unknown = "ABC123" if code != "ABC123" else "XYZ789"
+    missing = await guest.get("/join", params={"code": unknown})
+    assert missing.status_code == 400 and "Space not found" in missing.text
+    invalid = await guest.get("/join", params={"code": "a/b"})
+    assert invalid.status_code == 400 and "six letters" in invalid.text

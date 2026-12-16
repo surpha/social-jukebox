@@ -14,10 +14,38 @@
     letter-spacing: -.055em;
 }
 .entry p { max-width: 36ch; margin-inline: auto; text-wrap: balance; }
-.entry button {
+#login {
     width: min(100%, 300px);
     min-height: 54px;
     margin: 34px 0 14px;
     padding: 12px 20px;
     letter-spacing: -.015em;
 }
+
+.entry form {
+    width: min(100%, 300px);
+    margin: 30px auto 0;
+    border-top: 1px solid #333;
+    padding-top: 26px;
+}
+.entry label { font-weight: 700; }
+.join-row { display: flex; gap: 10px; margin-top: 14px; }
+.join-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 18px;
+    border: 1px solid #555;
+    border-radius: 28px;
+    background: #181818;
+    letter-spacing: .12em;
+    font-weight: 600;
+}
+.join-row input::placeholder { letter-spacing: normal; font-weight: 400; }
+.join-row button {
+    padding: 0 24px;
+    border-radius: 28px;
+    background: white;
+    color: #101010;
+}
+.join-row button:hover { background: #ddd; }
+.join-row :focus-visible { outline: 2px solid #57e596; outline-offset: 2px; }
