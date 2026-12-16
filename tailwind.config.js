@@ -4,16 +4,16 @@ module.exports = {
     theme: {
         extend: {
             colors: {
-                'sp-green': '#67f5ae',
-                'sp-green-hover': '#a4ffcf',
-                'sp-black': '#081310',
-                'sp-dark': '#10221d',
-                'sp-card': '#19352d',
-                'sp-hover': '#24463c',
-                'sp-light': '#b5c9c1',
+                'sp-green': '#57e596',
+                'sp-green-hover': '#76efa9',
+                'sp-black': '#101010',
+                'sp-dark': '#181818',
+                'sp-card': '#262626',
+                'sp-hover': '#353535',
+                'sp-light': '#b6b6b6',
                 'sp-white': '#ffffff',
             },
-            fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+            fontFamily: { sans: ['DM Sans', 'system-ui', 'sans-serif'] },
         },
     },
 };

@@ -3,109 +3,61 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Social Jukebox — One room. One queue.</title>
+    <title>Social Jukebox — Shared music queue</title>
     <link rel="icon" href="/static/signal.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/app.css?v=signal1">
-    <link rel="stylesheet" href="/static/home.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/app.css?v=2">
+    <link rel="stylesheet" href="/static/home.css?v=2">
 </head>
 <body class="font-sans text-sp-white bg-sp-black">
-    <nav class="wrap mast">
-        <div class="brand"><img src="/static/signal.svg" width="38" height="38" alt="">Social Jukebox</div>
-        <button class="login" onclick="showAuth('login')">Log in ↗</button>
-    </nav>
-    <main class="wrap">
-        <section class="hero">
-            <div>
-                <div class="eyebrow"><i></i> Collaborative jukebox</div>
-                <h1>One room.<br><span>One queue.</span></h1>
-                <p>Share a QR code and let everyone add songs and vote on what plays next. Guests don’t need an account.</p>
-                <button class="start" onclick="showAuth('signup')">Create a space <span aria-hidden="true">→</span></button>
-            </div>
-            <div class="art" aria-hidden="true">
-                <div class="record"><div class="label"><img src="/static/signal.svg" alt=""></div></div>
-                <svg viewBox="0 0 520 480" fill="none">
-                    <ellipse cx="260" cy="240" rx="271" ry="104" transform="rotate(-29 260 240)" stroke="#91ffcb" stroke-width="1.6" stroke-dasharray="620 700" stroke-dashoffset="135"/>
-                    <path id="spark" fill="#c6ff77" d="M0 -28 Q2 -2 24 0 Q2 2 0 28 Q-2 2 -24 0 Q-2 -2 0 -28" transform="translate(433 92)"/>
-                    <path fill="#67f5ae" d="M72 81q2 17 16 19-14 2-16 19-2-17-16-19 14-2 16-19"/>
-                    <circle cx="82" cy="402" r="9" fill="#c6ff77"/>
-                    <circle cx="465" cy="349" r="5" fill="#67f5ae"/>
-                </svg>
-            </div>
-        </section>
-        <section class="steps" aria-label="How it works">
-            <article><h2><span>01</span> Start a space</h2><p>Connect your Spotify Premium account and play the first track.</p></article>
-            <article><h2><span>02</span> Share the code</h2><p>Friends join on their phones with a QR code or a link.</p></article>
-            <article><h2><span>03</span> Vote together</h2><p>When the next slot opens, the song with the most votes gets it.</p></article>
-        </section>
-    </main>
-
-    <!-- Auth Modal -->
-    <div id="authModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/70 auth-modal">
-        <div class="bg-sp-dark rounded-2xl p-8 w-full max-w-md mx-4 border border-white/10 shadow-2xl">
-            <div class="flex justify-between items-center mb-6">
-                <h2 id="authTitle" class="text-2xl font-bold">Sign up</h2>
-                <button aria-label="Close" onclick="closeAuth()" class="text-sp-light hover:text-white text-2xl">&times;</button>
-            </div>
-
-            <!-- Spotify Auth -->
-            <div id="spotifyBtn" class="mb-6">
-                <button onclick="spotifySignIn()" class="w-full flex items-center justify-center gap-3 px-4 py-3.5 bg-sp-green text-sp-black font-semibold rounded-full hover:bg-sp-green-hover transition-colors">
-                    Continue with Spotify
-                </button>
-            </div>
-
-            <p class="text-sp-light/60 text-xs text-center">Requires a Spotify account. We'll use it to play music in your space.</p>
-            <p id="errorMsg" class="text-red-400 text-sm text-center mt-3 hidden"></p>
+    <main class="entry">
+        <div>
+            <img class="mx-auto" src="/static/signal.svg" width="64" height="64" alt="">
+            <h1>Social Jukebox</h1>
+            <p class="text-sp-light text-lg">Share a queue with friends. Everyone can add songs and vote on what plays next.</p>
+            <button id="login" class="rounded-full bg-sp-green text-sp-black font-bold hover:bg-sp-green-hover disabled:opacity-60">
+                Continue with Spotify
+            </button>
+            <p class="text-sm text-sp-light">Hosts need Spotify Premium.</p>
+            <p id="errorMsg" role="alert" class="text-red-400 text-sm mt-4"></p>
+            <p class="text-sm text-sp-light mt-12">Joining as a guest? Scan the host’s QR code or open their link.</p>
         </div>
-    </div>
-
+    </main>
     <script>
-    function showAuth(mode) {
-        const modal = document.getElementById('authModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        document.getElementById('authTitle').textContent = mode === 'signup' ? 'Sign up' : 'Log in';
-        document.getElementById('errorMsg').classList.add('hidden');
+    const login = document.getElementById('login');
+    const message = document.getElementById('errorMsg');
+
+    function resetLogin() {
+        login.disabled = false;
+        login.textContent = 'Continue with Spotify';
     }
 
-    function closeAuth() {
-        const modal = document.getElementById('authModal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-    }
-
-    async function spotifySignIn() {
+    window.addEventListener('pageshow', resetLogin);
+    login.addEventListener('click', async () => {
+        login.disabled = true;
+        login.textContent = 'Opening Spotify…';
+        message.textContent = '';
         try {
-            const res = await fetch('/api/auth/spotify/login');
-            const data = await res.json();
-            if (data.auth_url) {
-                window.location.href = data.auth_url;
-            } else {
-                const errEl = document.getElementById('errorMsg');
-                errEl.textContent = 'Failed to start Spotify login';
-                errEl.classList.remove('hidden');
-            }
-        } catch (err) {
-            const errEl = document.getElementById('errorMsg');
-            errEl.textContent = 'Network error';
-            errEl.classList.remove('hidden');
+            const response = await fetch('/api/auth/spotify/login', { cache: 'no-store' });
+            const data = await response.json();
+            if (!response.ok || !data.auth_url) throw new Error();
+            location.assign(data.auth_url);
+        } catch {
+            message.textContent = 'Couldn’t open Spotify. Please try again.';
+            resetLogin();
         }
-    }
+    });
 
     const loginError = new URLSearchParams(location.search).get('error');
     if (loginError) {
         history.replaceState({}, '', '/');
-        showAuth('login');
-        const message = document.getElementById('errorMsg');
         message.textContent = loginError === 'spotify_profile'
             ? 'Spotify didn’t return your account ID. Please try again.'
             : 'Spotify sign-in was cancelled or expired. Please try again.';
-        message.classList.remove('hidden');
     } else if (localStorage.getItem('token')) {
-        window.location.href = '/dashboard';
+        location.replace('/dashboard');
     }
     </script>
 </body>

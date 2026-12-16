@@ -7,21 +7,19 @@
     <link rel="icon" href="/static/signal.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/app.css?v=signal1">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/app.css?v=2">
     <style>
-        body { background-color: #081310; }
+        body { background-color: #101010; }
         .fade-in { animation: fadeIn 0.3s ease-in; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes pulse-green { 0%, 100% { box-shadow: 0 0 0 0 rgba(103, 245, 174, 0.4); } 70% { box-shadow: 0 0 0 8px rgba(103, 245, 174, 0); } }
-        .pulse-dot { animation: pulse-green 2s infinite; }
         .progress-bar { transition: width 1s linear; }
     </style>
 </head>
 <body class="font-sans text-sp-white min-h-screen">
     <!-- Nav -->
     <nav class="fixed top-0 w-full z-50 bg-sp-black/95 backdrop-blur-md border-b border-white/5">
-        <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+        <div class="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
             <div class="flex items-center gap-2">
                 <img class="w-7 h-7 shrink-0" src="/static/signal.svg" alt="">
                 <span class="text-lg font-bold">Social Jukebox</span>
@@ -34,40 +32,29 @@
     </nav>
 
     <!-- Main Content -->
-    <main class="pt-24 pb-16 max-w-6xl mx-auto px-6">
-        <!-- Spotify Connection Banner -->
-        <div id="spotifyBanner" class="hidden mb-8 bg-gradient-to-r from-sp-card to-sp-dark rounded-2xl p-6 border border-white/5 fade-in">
-            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
-                <div class="flex items-center gap-4">
-                    <div class="w-12 h-12 bg-sp-green/10 rounded-full flex items-center justify-center">
-                        <img class="w-6 h-6 shrink-0" src="/static/signal.svg" alt="">
-                    </div>
-                    <div>
-                        <h3 id="spotifyStatusText" class="font-semibold">Connect Spotify</h3>
-                        <p id="spotifySubText" class="text-sp-light text-sm">Link your Spotify Premium to control playback</p>
-                    </div>
-                </div>
-                <button id="spotifyBtn" onclick="linkSpotify()" class="px-6 py-2.5 bg-sp-green text-sp-black font-bold rounded-full hover:bg-sp-green-hover transition-colors text-sm">
-                    Connect Spotify
-                </button>
+    <main class="pt-24 pb-16 max-w-4xl mx-auto px-6">
+        <div id="spotifyBanner" class="hidden mb-8 pb-5 border-b border-white/10">
+            <div class="flex items-center justify-between gap-4 text-sm">
+                <span id="spotifyStatusText" class="text-sp-light">Connect Spotify to control playback</span>
+                <button id="spotifyBtn" onclick="linkSpotify()" class="font-bold hover:underline">Connect</button>
             </div>
         </div>
 
         <!-- Create Space -->
         <div class="mb-8">
             <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-                <h1 class="text-3xl font-bold">Your Spaces</h1>
+                <h1 class="text-3xl font-bold">Your spaces</h1>
                 <button onclick="showCreateModal()" id="createBtn" class="px-5 py-2.5 bg-sp-green text-sp-black font-bold rounded-full hover:bg-sp-green-hover transition-all hover:scale-105 text-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                     </svg>
-                    New Space
+                    New space
                 </button>
             </div>
         </div>
 
         <!-- Spaces Grid -->
-        <div id="spacesGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        <div id="spacesGrid"></div>
 
         <!-- Empty State -->
         <div id="emptyState" class="hidden text-center py-20">
@@ -77,14 +64,14 @@
                 </svg>
             </div>
             <h3 class="text-xl font-semibold mb-2">No spaces yet</h3>
-            <p class="text-sp-light mb-6">Create your first Music Space to get started</p>
+            <p class="text-sp-light mb-6">Create a space to share your queue.</p>
         </div>
     </main>
 
     <!-- Create Space Modal -->
     <div id="createModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/70 backdrop-blur-sm">
         <div class="bg-sp-dark rounded-2xl p-8 w-full max-w-md mx-4 border border-white/10 shadow-2xl fade-in">
-            <h2 class="text-2xl font-bold mb-6">Create a Music Space</h2>
+            <h2 class="text-2xl font-bold mb-6">Create a space</h2>
             <form onsubmit="createSpace(event)">
                 <label class="text-sm text-sp-light block mb-2">Space Name</label>
                 <input type="text" id="spaceName" placeholder="e.g. Downtown Gym, Coffee Corner" required maxlength="100"
@@ -100,10 +87,10 @@
     <!-- QR Modal -->
     <div id="qrModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/70 backdrop-blur-sm">
         <div class="bg-sp-dark rounded-2xl p-8 w-full max-w-sm mx-4 border border-white/10 shadow-2xl text-center fade-in">
-            <h2 class="text-xl font-bold mb-2">Share this QR Code</h2>
+            <h2 class="text-xl font-bold mb-2">Share this space</h2>
             <p class="text-sp-light text-sm mb-6">Guests scan to join your space</p>
             <div class="bg-white rounded-xl p-4 inline-block mb-4">
-                <img id="qrImage" src="" alt="QR Code" class="w-48 h-48">
+                <img id="qrImage" src="" alt="QR code" class="w-48 h-48">
             </div>
             <p id="qrUrl" class="text-sp-green text-sm font-mono mb-6"></p>
             <div class="flex gap-3">
@@ -124,7 +111,7 @@
                     </button>
                     <div>
                         <h2 id="masterSpaceName" class="text-lg font-bold"></h2>
-                        <p class="text-xs text-sp-light">Owner Controls</p>
+                        <p class="text-xs text-sp-light">Host controls</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5">
@@ -134,25 +121,25 @@
             </div>
 
             <!-- Now Playing + Controls -->
-            <section class="bg-gradient-to-b from-sp-card to-sp-dark rounded-2xl p-6 border border-white/5 mb-6">
+            <section class="py-4 border-b border-white/10 mb-6">
                 <div class="flex items-center gap-2 mb-4">
-                    <span class="text-xs font-semibold text-sp-green uppercase tracking-wider">Now Playing</span>
+                    <span class="text-sm font-bold">Now playing</span>
                 </div>
                 <div class="flex items-center gap-4 mb-5">
-                    <div class="w-20 h-20 rounded-lg bg-sp-card flex-shrink-0 overflow-hidden shadow-lg flex items-center justify-center">
+                    <div class="w-20 h-20 rounded-lg bg-sp-card flex-shrink-0 overflow-hidden flex items-center justify-center">
                         <img id="masterNpImg" alt="" class="w-full h-full object-cover hidden">
                         <svg id="masterNpPlaceholder" class="w-10 h-10 text-sp-light/30" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
                     </div>
                     <div class="flex-1 min-w-0">
                         <p id="masterNpTitle" class="font-bold text-base truncate text-sp-light">Nothing playing</p>
-                        <p id="masterNpArtist" class="text-sm text-sp-light/70 truncate mt-0.5">Waiting for music...</p>
+                        <p id="masterNpArtist" class="text-sm text-sp-light truncate mt-0.5">Waiting for music...</p>
                         <div class="mt-3">
                             <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
                                 <div id="masterNpProgress" class="progress-bar h-full bg-sp-green rounded-full" style="width: 0%"></div>
                             </div>
                             <div class="flex justify-between mt-1">
-                                <span id="masterNpElapsed" class="text-[10px] text-sp-light/50">0:00</span>
-                                <span id="masterNpDuration" class="text-[10px] text-sp-light/50">0:00</span>
+                                <span id="masterNpElapsed" class="text-[10px] text-sp-light">0:00</span>
+                                <span id="masterNpDuration" class="text-[10px] text-sp-light">0:00</span>
                             </div>
                         </div>
                     </div>
@@ -163,7 +150,7 @@
                     <button onclick="controlPlayback('pause')" id="masterPauseBtn" class="w-12 h-12 rounded-full bg-sp-card hover:bg-sp-hover border border-white/10 flex items-center justify-center transition-colors" title="Pause">
                         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
                     </button>
-                    <button onclick="controlPlayback('play')" id="masterPlayBtn" class="w-14 h-14 rounded-full bg-sp-green hover:bg-sp-green-hover text-sp-black flex items-center justify-center transition-all hover:scale-105 shadow-lg shadow-sp-green/20" title="Play">
+                    <button onclick="controlPlayback('play')" id="masterPlayBtn" class="w-14 h-14 rounded-full bg-sp-green hover:bg-sp-green-hover text-sp-black flex items-center justify-center transition-all hover:scale-105 " title="Play">
                         <svg class="w-6 h-6 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                     </button>
                     <button onclick="controlPlayback('skip')" class="w-12 h-12 rounded-full bg-sp-card hover:bg-sp-hover border border-white/10 flex items-center justify-center transition-colors" title="Skip">
@@ -172,16 +159,13 @@
                 </div>
             </section>
 
-            <!-- Up Next (locked in) -->
+            <!-- Up next (locked in) -->
             <section id="masterUpNext" class="hidden mb-5">
                 <div class="flex items-center gap-2 mb-3">
-                    <svg class="w-4 h-4 text-sp-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                    </svg>
-                    <h3 class="text-base font-bold">Up Next</h3>
-                    <span class="text-[10px] bg-sp-green/10 text-sp-green px-2 py-0.5 rounded-full font-semibold uppercase">Locked</span>
+                    <h3 class="text-base font-bold">Up next</h3>
+                    <span class="text-xs text-sp-light">Locked</span>
                 </div>
-                <div class="flex items-center gap-3 p-3 rounded-xl bg-sp-green/5 border border-sp-green/20">
+                <div class="flex items-center gap-3 py-1">
                     <img id="masterUnArt" alt="" class="w-12 h-12 rounded object-cover flex-shrink-0 shadow">
                     <div class="flex-1 min-w-0">
                         <p id="masterUnTitle" class="text-sm font-semibold truncate"></p>
@@ -202,7 +186,7 @@
                     <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-sp-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
-                    <input type="text" id="masterSearchInput" placeholder="Search and add songs..." autocomplete="off"
+                    <input type="text" id="masterSearchInput" placeholder="Search songs or artists" autocomplete="off"
                         class="w-full pl-11 pr-4 py-3 bg-sp-card border border-white/5 rounded-full text-sm text-white placeholder-sp-light/70 focus:border-sp-green/50 focus:outline-none transition-colors">
                     <button id="masterClearSearch" onclick="masterClearSearch()" class="absolute right-4 top-1/2 -translate-y-1/2 text-sp-light hover:text-white hidden" aria-label="Clear search">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -222,27 +206,23 @@
                 <div id="masterQueueList" class="space-y-2"></div>
                 <div id="masterQueueEmpty" class="text-center py-8">
                     <p class="text-sp-light text-sm">No songs in queue</p>
-                    <p class="text-sp-light/50 text-xs mt-1">Search above or share the QR code with guests</p>
+                    <p class="text-sp-light text-xs mt-1">Search above or share the QR code with guests</p>
                 </div>
             </section>
 
             <!-- Spotify Queue -->
             <section id="masterSpotifyQueueSection" class="hidden mb-5">
                 <div class="flex items-center gap-2 mb-3">
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="text-sp-green" aria-hidden="true"><path d="M1 3h14v2H1zm0 4h10v2H1zm0 4h6v2H1zm10-1 5 3-5 3z"/></svg>
-                    <h3 class="text-base font-bold">Coming Up on Spotify</h3>
+                    <h3 class="text-base font-bold">Spotify queue</h3>
                 </div>
-                <p class="text-xs text-sp-light/60 -mt-1 mb-3">From Spotify's queue • tap + to add to SJ queue</p>
                 <div id="masterSpotifyQueueList" class="space-y-1"></div>
             </section>
 
             <!-- Recommendations -->
             <section id="masterRecsSection" class="hidden mb-8">
                 <div class="flex items-center gap-2 mb-3">
-                    <svg class="w-4 h-4 text-sp-green" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-                    <h3 class="text-base font-bold">Suggested For You</h3>
+                    <h3 class="text-base font-bold">Suggestions</h3>
                 </div>
-                <p class="text-xs text-sp-light/60 -mt-1 mb-3">Based on what's playing • tap + to add</p>
                 <div id="masterRecsList" class="space-y-1"></div>
             </section>
         </div>
@@ -250,7 +230,7 @@
 
     <!-- Toast -->
     <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] hidden">
-        <div class="bg-sp-green text-sp-black px-5 py-2.5 rounded-full font-semibold text-sm shadow-lg shadow-sp-green/20">
+        <div class="bg-sp-green text-sp-black px-5 py-2.5 rounded-full font-semibold text-sm ">
             <span id="toastText"></span>
         </div>
     </div>
@@ -287,11 +267,8 @@
             $('spotifyBanner').classList.remove('hidden');
 
             if (spotify.linked) {
-                $('spotifyStatusText').textContent = 'Spotify Connected';
-                $('spotifySubText').textContent = 'Your Spotify Premium is linked and ready';
+                $('spotifyStatusText').textContent = 'Spotify connected';
                 $('spotifyBtn').textContent = 'Reconnect';
-                $('spotifyBtn').classList.remove('bg-sp-green');
-                $('spotifyBtn').classList.add('bg-sp-card', 'text-white', 'border', 'border-white/10');
                 $('createBtn').disabled = false;
             } else {
                 $('createBtn').disabled = true;
@@ -319,27 +296,27 @@
         grid.innerHTML = spaces.map(space => {
             const code = esc(space.code);
             return `
-            <div class="bg-sp-dark rounded-2xl p-6 border border-white/5 hover:border-white/10 transition-all fade-in">
-                <div class="flex items-start justify-between mb-4">
+            <div class="py-5 sm:flex sm:items-center sm:justify-between gap-5 border-t border-white/10">
+                <div class="flex items-center gap-4 justify-between">
                     <div>
-                        <h3 class="font-semibold text-lg">${esc(space.name)}</h3>
+                        <h3 class="font-semibold text-lg break-all">${esc(space.name)}</h3>
                         <p class="text-sp-light text-sm font-mono mt-1">Code: ${code}</p>
                     </div>
                     <div class="flex items-center gap-2">
-                        ${space.is_active ? '<span class="w-2.5 h-2.5 bg-sp-green rounded-full pulse-dot"></span><span class="text-sp-green text-xs font-medium">Live</span>' : '<span class="w-2.5 h-2.5 bg-sp-light/50 rounded-full"></span><span class="text-sp-light text-xs">Inactive</span>'}
+                        ${space.is_active ? '<span class="w-2.5 h-2.5 bg-sp-green rounded-full"></span><span class="text-sp-green text-xs font-medium">Live</span>' : '<span class="w-2.5 h-2.5 bg-sp-light/50 rounded-full"></span><span class="text-sp-light text-xs">Inactive</span>'}
                     </div>
                 </div>
-                <div class="flex flex-wrap gap-2 mt-4">
-                    <button data-space-action="manage" data-code="${code}" data-name="${esc(space.name)}" class="px-4 py-2 text-xs font-semibold rounded-full bg-sp-green/10 text-sp-green hover:bg-sp-green/20 border border-sp-green/20 transition-colors ${space.is_active ? '' : 'hidden'}">
+                <div class="flex flex-wrap gap-2 mt-4 sm:mt-0">
+                    <button data-space-action="manage" data-code="${code}" data-name="${esc(space.name)}" class="px-2.5 sm:px-4 py-2.5 text-xs font-semibold rounded-full bg-sp-green text-sp-black hover:bg-sp-green-hover transition-colors ${space.is_active ? '' : 'hidden'}">
                         Manage
                     </button>
-                    <button data-space-action="${space.is_active ? 'deactivate' : 'activate'}" data-code="${code}" class="px-4 py-2 text-xs font-semibold rounded-full transition-colors ${space.is_active ? 'bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20' : 'bg-sp-green/10 text-sp-green hover:bg-sp-green/20 border border-sp-green/20'}">
+                    <button data-space-action="${space.is_active ? 'deactivate' : 'activate'}" data-code="${code}" class="px-2.5 sm:px-4 py-2.5 text-xs font-semibold rounded-full transition-colors ${space.is_active ? 'bg-sp-card text-white hover:bg-sp-hover' : 'bg-sp-green text-sp-black hover:bg-sp-green-hover'}">
                         ${space.is_active ? 'Deactivate' : 'Activate'}
                     </button>
-                    <button data-space-action="qr" data-code="${code}" class="px-4 py-2 text-xs font-semibold rounded-full bg-sp-card text-white hover:bg-white/10 border border-white/10 transition-colors">
-                        QR Code
+                    <button data-space-action="qr" data-code="${code}" class="px-2.5 sm:px-4 py-2.5 text-xs font-semibold rounded-full bg-sp-card text-white hover:bg-white/10 border border-white/10 transition-colors">
+                        QR code
                     </button>
-                    <button data-space-action="delete" data-code="${code}" class="px-4 py-2 text-xs font-semibold rounded-full text-sp-light hover:text-red-400 hover:bg-red-500/10 transition-colors">
+                    <button data-space-action="delete" data-code="${code}" class="px-2.5 sm:px-4 py-2.5 text-xs font-semibold rounded-full text-sp-light hover:text-red-400 hover:bg-red-500/10 transition-colors">
                         Delete
                     </button>
                 </div>
