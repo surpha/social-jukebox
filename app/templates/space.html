@@ -4,13 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>{{ space_name }} — Social Jukebox</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%231DB954'/%3E%3Cpath d='M70 47.5c-8-4.8-20-5.2-27.2-2.9-1.2.4-2.4-.3-2.7-1.4-.4-1.2.3-2.4 1.4-2.7 8.3-2.6 22-2.1 30.7 3.3 1 .6 1.4 2 .7 3.1-.6 1-2 1.3-3 .7zm-.7 8.5c-.5.8-1.6 1.1-2.4.6-6.6-4.1-16.7-5.3-24.6-2.9-1 .3-2-.2-2.3-1.2-.3-1 .2-2 1.2-2.3 9-2.7 20.2-1.4 27.9 3.3.8.5 1.1 1.6.6 2.5zm-2.7 8.2c-.4.7-1.3.9-2 .5-5.8-3.5-13-4.3-21.6-2.4-.8.2-1.6-.3-1.8-1.1-.2-.8.3-1.6 1.1-1.8 9.4-2.1 17.4-1.2 24 2.7.7.4.9 1.3.5 2z' fill='white'/%3E%3C/svg%3E">
+    <link rel="icon" href="/static/signal.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/app.css">
+    <link rel="stylesheet" href="/static/app.css?v=signal1">
     <style>
-        body { background-color: #121212; -webkit-tap-highlight-color: transparent; }
+        body { background-color: #081310; -webkit-tap-highlight-color: transparent; }
         .progress-bar { transition: width 1s linear; }
         @keyframes slide-up {
             from { opacity: 0; transform: translateY(20px); }
@@ -33,9 +33,7 @@
     <header class="sticky top-0 z-50 bg-sp-black/95 backdrop-blur-md border-b border-white/5 px-4 py-3">
         <div class="max-w-lg mx-auto flex items-center justify-between">
             <div class="flex items-center gap-2">
-                <svg class="w-5 h-5 text-sp-green" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 14.36c-.2.2-.51.2-.71 0-1.97-1.2-4.46-1.47-7.39-.8-.28.06-.57-.12-.63-.4-.06-.28.12-.57.4-.63 3.21-.73 5.97-.42 8.17.93.2.12.27.39.16.6z"/>
-                </svg>
+                <img class="w-5 h-5 shrink-0" src="/static/signal.svg" alt="">
                 <span class="text-sm font-semibold text-sp-light">{{ space_name }}</span>
             </div>
             <div class="flex items-center gap-1.5">
@@ -144,7 +142,7 @@
         <!-- Spotify Queue -->
         <section id="spotifyQueueSection" class="hidden">
             <div class="flex items-center gap-2 mb-3">
-                <svg class="w-4 h-4 text-sp-green" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="text-sp-green" aria-hidden="true"><path d="M1 3h14v2H1zm0 4h10v2H1zm0 4h6v2H1zm10-1 5 3-5 3z"/></svg>
                 <h2 class="text-base font-bold">Coming Up on Spotify</h2>
             </div>
             <p class="text-xs text-sp-light/60 -mt-1 mb-3">From Spotify's queue • tap + to request</p>

@@ -3,126 +3,56 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Social Jukebox — Democratize Your Music</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%231DB954'/%3E%3Cpath d='M70 47.5c-8-4.8-20-5.2-27.2-2.9-1.2.4-2.4-.3-2.7-1.4-.4-1.2.3-2.4 1.4-2.7 8.3-2.6 22-2.1 30.7 3.3 1 .6 1.4 2 .7 3.1-.6 1-2 1.3-3 .7zm-.7 8.5c-.5.8-1.6 1.1-2.4.6-6.6-4.1-16.7-5.3-24.6-2.9-1 .3-2-.2-2.3-1.2-.3-1 .2-2 1.2-2.3 9-2.7 20.2-1.4 27.9 3.3.8.5 1.1 1.6.6 2.5zm-2.7 8.2c-.4.7-1.3.9-2 .5-5.8-3.5-13-4.3-21.6-2.4-.8.2-1.6-.3-1.8-1.1-.2-.8.3-1.6 1.1-1.8 9.4-2.1 17.4-1.2 24 2.7.7.4.9 1.3.5 2z' fill='white'/%3E%3C/svg%3E">
+    <title>Social Jukebox — One room. One queue.</title>
+    <link rel="icon" href="/static/signal.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/app.css">
-    <style>
-        body { background-color: #121212; }
-        .auth-modal { backdrop-filter: blur(20px); }
-        input:focus { outline: none; box-shadow: 0 0 0 2px #1DB954; }
-    </style>
+    <link rel="stylesheet" href="/static/app.css?v=signal1">
+    <link rel="stylesheet" href="/static/home.css">
 </head>
-<body class="font-sans text-sp-white min-h-screen">
-    <!-- Navigation -->
-    <nav class="fixed top-0 w-full z-50 bg-sp-black/90 backdrop-blur-md border-b border-white/5">
-        <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <svg class="w-8 h-8 text-sp-green" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 14.36c-.2.2-.51.2-.71 0-1.97-1.2-4.46-1.47-7.39-.8-.28.06-.57-.12-.63-.4-.06-.28.12-.57.4-.63 3.21-.73 5.97-.42 8.17.93.2.12.27.39.16.6zm1.23-2.71c-.25.25-.62.25-.87 0-2.26-1.39-5.7-1.79-8.37-.98-.35.1-.72-.09-.82-.44-.1-.35.09-.72.44-.82 3.05-.93 6.84-.48 9.41 1.12.25.15.33.49.18.75zm.11-2.82c-2.71-1.61-7.17-1.76-9.76-.97-.42.13-.86-.11-.99-.53-.13-.42.11-.86.53-.99 2.97-.9 7.91-.73 11.03 1.13.38.22.5.71.28 1.08-.22.38-.71.5-1.09.28z"/>
-                </svg>
-                <span class="text-xl font-bold">Social Jukebox</span>
-            </div>
-            <div class="flex items-center gap-3">
-                <button onclick="showAuth('login')" class="px-5 py-2 text-sm font-semibold text-sp-light hover:text-white transition-colors">
-                    Log in
-                </button>
-                <button onclick="showAuth('signup')" class="px-6 py-2.5 bg-sp-white text-sp-black text-sm font-bold rounded-full hover:scale-105 transition-transform">
-                    Sign up
-                </button>
-            </div>
-        </div>
+<body class="font-sans text-sp-white bg-sp-black">
+    <nav class="wrap mast">
+        <div class="brand"><img src="/static/signal.svg" width="38" height="38" alt="">Social Jukebox</div>
+        <button class="login" onclick="showAuth('login')">Log in ↗</button>
     </nav>
-
-    <!-- Hero Section -->
-    <main class="pt-24">
-        <section class="max-w-6xl mx-auto px-6 py-20 text-center">
-            <h1 class="text-5xl md:text-7xl font-extrabold leading-tight mb-6">
-                Your Space.<br>
-                <span class="text-sp-green">Their Music.</span><br>
-                Everyone's Vibe.
-            </h1>
-            <p class="text-sp-light text-lg md:text-xl max-w-2xl mx-auto mb-10">
-                Let your guests vote on what plays next. No app downloads, no accounts needed for them — just scan a QR code and vibe together.
-            </p>
-            <button onclick="showAuth('signup')" class="px-8 py-4 bg-sp-green text-sp-black font-bold text-lg rounded-full hover:bg-sp-green-hover hover:scale-105 transition-all shadow-lg shadow-sp-green/25">
-                Get Started Free
-            </button>
-        </section>
-
-        <!-- How it works -->
-        <section class="max-w-5xl mx-auto px-6 py-16">
-            <h2 class="text-3xl font-bold text-center mb-12">How it works</h2>
-            <div class="grid md:grid-cols-3 gap-8">
-                <div class="bg-sp-dark rounded-2xl p-8 text-center border border-white/5 hover:border-sp-green/30 transition-colors">
-                    <div class="w-16 h-16 bg-sp-green/10 rounded-full flex items-center justify-center mx-auto mb-5">
-                        <svg class="w-8 h-8 text-sp-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
-                        </svg>
-                    </div>
-                    <h3 class="text-xl font-semibold mb-3">1. Link Your Spotify</h3>
-                    <p class="text-sp-light">Connect your Spotify Premium account and create a Music Space for your venue.</p>
-                </div>
-                <div class="bg-sp-dark rounded-2xl p-8 text-center border border-white/5 hover:border-sp-green/30 transition-colors">
-                    <div class="w-16 h-16 bg-sp-green/10 rounded-full flex items-center justify-center mx-auto mb-5">
-                        <svg class="w-8 h-8 text-sp-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
-                        </svg>
-                    </div>
-                    <h3 class="text-xl font-semibold mb-3">2. Share the QR Code</h3>
-                    <p class="text-sp-light">Print or display the QR code. Guests scan it — no app download needed.</p>
-                </div>
-                <div class="bg-sp-dark rounded-2xl p-8 text-center border border-white/5 hover:border-sp-green/30 transition-colors">
-                    <div class="w-16 h-16 bg-sp-green/10 rounded-full flex items-center justify-center mx-auto mb-5">
-                        <svg class="w-8 h-8 text-sp-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
-                        </svg>
-                    </div>
-                    <h3 class="text-xl font-semibold mb-3">3. Democracy Plays</h3>
-                    <p class="text-sp-light">Guests search, add songs, and upvote. The most voted track plays next — automatically.</p>
-                </div>
+    <main class="wrap">
+        <section class="hero">
+            <div>
+                <div class="eyebrow"><i></i> Collaborative jukebox</div>
+                <h1>One room.<br><span>One queue.</span></h1>
+                <p>Share a QR code and let everyone add songs and vote on what plays next. Guests don’t need an account.</p>
+                <button class="start" onclick="showAuth('signup')">Create a space <span aria-hidden="true">→</span></button>
+            </div>
+            <div class="art" aria-hidden="true">
+                <div class="record"><div class="label"><img src="/static/signal.svg" alt=""></div></div>
+                <svg viewBox="0 0 520 480" fill="none">
+                    <ellipse cx="260" cy="240" rx="271" ry="104" transform="rotate(-29 260 240)" stroke="#91ffcb" stroke-width="1.6" stroke-dasharray="620 700" stroke-dashoffset="135"/>
+                    <path id="spark" fill="#c6ff77" d="M0 -28 Q2 -2 24 0 Q2 2 0 28 Q-2 2 -24 0 Q-2 -2 0 -28" transform="translate(433 92)"/>
+                    <path fill="#67f5ae" d="M72 81q2 17 16 19-14 2-16 19-2-17-16-19 14-2 16-19"/>
+                    <circle cx="82" cy="402" r="9" fill="#c6ff77"/>
+                    <circle cx="465" cy="349" r="5" fill="#67f5ae"/>
+                </svg>
             </div>
         </section>
-
-        <!-- Social Proof -->
-        <section class="max-w-4xl mx-auto px-6 py-16 text-center">
-            <div class="bg-gradient-to-r from-sp-green/10 to-transparent rounded-3xl p-10 border border-sp-green/20">
-                <p class="text-2xl font-medium italic text-sp-light mb-4">
-                    "Finally, no more awkward Spotify handoff at the gym. People actually love choosing what's next."
-                </p>
-                <p class="text-sp-green font-semibold">— Perfect for gyms, cafes, offices, and events</p>
-            </div>
-        </section>
-
-        <!-- CTA -->
-        <section class="max-w-4xl mx-auto px-6 py-16 text-center">
-            <h2 class="text-3xl font-bold mb-4">Ready to democratize your music?</h2>
-            <p class="text-sp-light mb-8">Free forever. Set up in under 2 minutes.</p>
-            <button onclick="showAuth('signup')" class="px-8 py-4 bg-sp-green text-sp-black font-bold text-lg rounded-full hover:bg-sp-green-hover hover:scale-105 transition-all">
-                Create Your Space
-            </button>
+        <section class="steps" aria-label="How it works">
+            <article><h2><span>01</span> Start a space</h2><p>Connect your Spotify Premium account and play the first track.</p></article>
+            <article><h2><span>02</span> Share the code</h2><p>Friends join on their phones with a QR code or a link.</p></article>
+            <article><h2><span>03</span> Vote together</h2><p>When the next slot opens, the song with the most votes gets it.</p></article>
         </section>
     </main>
-
-    <!-- Footer -->
-    <footer class="border-t border-white/5 py-8 text-center text-sp-light text-sm">
-        <p>&copy; 2026 Social Jukebox. Built for vibes.</p>
-    </footer>
 
     <!-- Auth Modal -->
     <div id="authModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/70 auth-modal">
         <div class="bg-sp-dark rounded-2xl p-8 w-full max-w-md mx-4 border border-white/10 shadow-2xl">
             <div class="flex justify-between items-center mb-6">
                 <h2 id="authTitle" class="text-2xl font-bold">Sign up</h2>
-                <button onclick="closeAuth()" class="text-sp-light hover:text-white text-2xl">&times;</button>
+                <button aria-label="Close" onclick="closeAuth()" class="text-sp-light hover:text-white text-2xl">&times;</button>
             </div>
 
             <!-- Spotify Auth -->
             <div id="spotifyBtn" class="mb-6">
-                <button onclick="spotifySignIn()" class="w-full flex items-center justify-center gap-3 px-4 py-3.5 bg-[#1DB954] text-white font-semibold rounded-full hover:bg-[#1ed760] transition-colors">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+                <button onclick="spotifySignIn()" class="w-full flex items-center justify-center gap-3 px-4 py-3.5 bg-sp-green text-sp-black font-semibold rounded-full hover:bg-sp-green-hover transition-colors">
                     Continue with Spotify
                 </button>
             </div>
