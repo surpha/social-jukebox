@@ -32,6 +32,9 @@ async def get_db():
 
 
 _MIGRATIONS = [
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS spotify_account_id TEXT",
+    "CREATE UNIQUE INDEX IF NOT EXISTS ix_users_spotify_account_id ON users (spotify_account_id)",
+    "ALTER TABLE users ALTER COLUMN email DROP NOT NULL",
     "ALTER TABLE votes ADD COLUMN IF NOT EXISTS vote_type VARCHAR(10) DEFAULT 'up'",
     "CREATE INDEX IF NOT EXISTS ix_votes_voter_id ON votes (voter_id)",
     "CREATE INDEX IF NOT EXISTS ix_queue_items_space_status ON queue_items (space_id, status)",

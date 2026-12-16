@@ -95,8 +95,16 @@
         }
     }
 
-    // If already logged in, redirect to dashboard
-    if (localStorage.getItem('token')) {
+    const loginError = new URLSearchParams(location.search).get('error');
+    if (loginError) {
+        history.replaceState({}, '', '/');
+        showAuth('login');
+        const message = document.getElementById('errorMsg');
+        message.textContent = loginError === 'spotify_profile'
+            ? 'Spotify didn’t return your account ID. Please try again.'
+            : 'Spotify sign-in was cancelled or expired. Please try again.';
+        message.classList.remove('hidden');
+    } else if (localStorage.getItem('token')) {
         window.location.href = '/dashboard';
     }
     </script>

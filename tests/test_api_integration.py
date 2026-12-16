@@ -210,3 +210,44 @@ async def test_overlapping_vote_toggles_from_same_guest(ctx):
     assert all(r.status_code == 200 for r in results)
     assert (await guest.get(f"{base}/my-votes")).json() == {TRACK_A: "up"}
     assert (await guest.get(f"{base}/queue")).json()["queue"][0]["vote_count"] == 1
+
+
+async def test_spotify_login_without_email(ctx, monkeypatch):
+    from urllib.parse import parse_qs, urlsplit
+    from app.routers import auth_routes
+
+    client = ctx["guest"]
+    profile = {"account_id": "stable", "display_name": "Host"}
+
+    async def exchange(*args):
+        return {"access_token": "test", "refresh_token": "test", "expires_at": 2000000000}
+
+    async def me(*args):
+        return profile
+
+    monkeypatch.setattr(auth_routes, "exchange_code", exchange)
+    monkeypatch.setattr(auth_routes, "request_with_token", me)
+
+    async def login():
+        start = await client.get("/api/auth/spotify/login")
+        params = parse_qs(urlsplit(start.json()["auth_url"]).query)
+        callback = await client.get("/api/auth/spotify/callback",
+                                    params={"state": params["state"][0], "code": "test"})
+        return urlsplit(callback.headers["location"])
+
+    async def current_host():
+        result = await login()
+        assert result.path == "/dashboard"
+        token = parse_qs(result.fragment)["token"][0]
+        response = await client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"})
+        assert response.status_code == 200
+        return response.json()
+
+    first = await current_host()
+    assert first["email"] is None
+    profile["display_name"] = "Renamed"
+    assert (await current_host())["id"] == first["id"]
+    profile["account_id"] = "other"
+    assert (await current_host())["id"] != first["id"]
+    profile.clear()
+    assert (await login()).query == "error=spotify_profile"

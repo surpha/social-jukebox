@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 class UserResponse(BaseModel):
     id: uuid.UUID
-    email: str
+    email: str | None
     name: str
     has_spotify: bool
     created_at: datetime

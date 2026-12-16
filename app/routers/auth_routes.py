@@ -2,7 +2,7 @@ import secrets
 
 from fastapi import APIRouter, Cookie, Depends, Query, Response
 from fastapi.responses import RedirectResponse
-from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import create_access_token, create_oauth_state, get_current_user, verify_oauth_state
@@ -65,15 +65,19 @@ async def spotify_login_callback(
         # Expired/reused code (e.g. user refreshed the callback page): just restart login.
         return denied
 
-    email = profile.get("email")
-    if not email:
-        return RedirectResponse(url=f"{settings.app_url}/?error=no_email")
-    display_name = profile.get("display_name") or profile.get("id") or email
+    account_id = profile.get("account_id")
+    if not isinstance(account_id, str) or not account_id.strip():
+        return RedirectResponse(url=f"{settings.app_url}/?error=spotify_profile")
 
-    user = (await db.execute(select(User).where(User.email == email))).scalar_one_or_none()
-    if not user:
-        user = User(email=email, name=display_name)
-        db.add(user)
+    # Spotify no longer guarantees an email. Only its immutable account ID
+    # can identify a returning host, even if several hosts share a name.
+    display_name = (profile.get("display_name") or profile.get("id") or "Host")[:100]
+    statement = insert(User).values(spotify_account_id=account_id, name=display_name)
+    user = (await db.execute(
+        statement.on_conflict_do_update(
+            index_elements=[User.spotify_account_id], set_={"name": display_name}
+        ).returning(User)
+    )).scalar_one()
     store_tokens(user, token_info)
     await db.commit()
     await db.refresh(user)

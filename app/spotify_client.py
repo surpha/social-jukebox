@@ -22,7 +22,7 @@ settings = get_settings()
 API_BASE = "https://api.spotify.com/v1"
 ACCOUNTS_BASE = "https://accounts.spotify.com"
 HOST_SCOPES = "user-modify-playback-state user-read-playback-state user-read-currently-playing user-top-read"
-LOGIN_SCOPES = HOST_SCOPES + " user-read-email user-read-private"
+LOGIN_SCOPES = HOST_SCOPES + " user-read-private"
 
 _fernet = Fernet(base64.urlsafe_b64encode(hashlib.sha256(settings.secret_key.encode()).digest()))
 
